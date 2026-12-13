@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Grupo** | g10* |
-| **Integrantes** | Benavidez Yzquierdo Sanchez (`@BenavidezYzquierdoSanchez`), Jeson Daniel Chambi Aguilar (`@<usuario-github>`) |
+| **Integrantes** | Benavidez Yzquierdo Sanchez (`@BenavidezYzquierdoSanchez`), Jeson Daniel Chambi Aguilar (`@jensonchambi>`) |
 | **Cliente** | Subgerencia de Infraestructura Vial y Mantenimiento Urbano de una Municipalidad Provincial peruana (caso aplicado basado en flujos reales de inspección municipal; replicable en Unidades Zonales de Provías) |
 | **Modalidad** | Multimodal (Visión Computacional Edge/Lab + LLM/VLM con RAG Normativo y Agente) |
 | **Estado** | CP1 ☑ · CP2 ☐ · Artículo ☐ · CP3 ☐ · CP4 ☐ · Final ☐ |
