@@ -1,4 +1,4 @@
-# gXX – Baches Perú AI
+# g10 – Baches Perú AI
 
 | | |
 |---|---|
