@@ -1,0 +1,103 @@
+{
+  "models": [
+    {
+      "id": "exp-v3",
+      "filename": "exp-v3.pt",
+      "rel_path": "models/exp-v3.pt",
+      "label": "YOLO26s-seg (Seed 42 · Modelo Principal)",
+      "is_default": true,
+      "architecture": "yolo26s-seg",
+      "task": "segment",
+      "classes": [
+        "Pothole"
+      ],
+      "seed": 42,
+      "imgsz": 960,
+      "epochs": 150,
+      "batch": 27,
+      "ultralytics_version": "8.4.144",
+      "trained_date": "2026-09-09T23:20:44.821297+00:00",
+      "project": "benavidez-yzquierdo-3/potholev1",
+      "size_bytes": 23434269,
+      "size_mb": 22.35,
+      "sha256": "d25d3d60b3b578ba33ab5f871805987ee353ae956890aa2a2e52af0bad9aa544",
+      "val_metrics": {
+        "box_precision": 0.8054,
+        "box_recall": 0.7794,
+        "box_map50": 0.8056,
+        "box_map50_95": 0.537,
+        "mask_precision": 0.7977,
+        "mask_recall": 0.738,
+        "mask_map50": 0.7737,
+        "mask_map50_95": 0.4483,
+        "fitness": 0.98524
+      }
+    },
+    {
+      "id": "exp-s43",
+      "filename": "exp-s43.pt",
+      "rel_path": "models/exp-s43.pt",
+      "label": "YOLO26s-seg (Seed 43 · Réplica Multi-Semilla)",
+      "is_default": false,
+      "architecture": "yolo26s-seg",
+      "task": "segment",
+      "classes": [
+        "Pothole"
+      ],
+      "seed": 43,
+      "imgsz": 960,
+      "epochs": 150,
+      "batch": 27,
+      "ultralytics_version": "8.4.161",
+      "trained_date": "2026-09-25T05:45:26.039088+00:00",
+      "project": "benavidez-sanchez/potholeperu",
+      "size_bytes": 23437398,
+      "size_mb": 22.35,
+      "sha256": "10f9cad39d1cc8fe7b19c75a42002f67410ac6c8cf31a343f33bd73b7d235c40",
+      "val_metrics": {
+        "box_precision": 0.8193,
+        "box_recall": 0.7538,
+        "box_map50": 0.7948,
+        "box_map50_95": 0.5361,
+        "mask_precision": 0.811,
+        "mask_recall": 0.7337,
+        "mask_map50": 0.7701,
+        "mask_map50_95": 0.4461,
+        "fitness": 0.98226
+      }
+    },
+    {
+      "id": "exp-s44",
+      "filename": "exp-s44.pt",
+      "rel_path": "models/exp-s44.pt",
+      "label": "YOLO26s-seg (Seed 44 · Réplica Multi-Semilla)",
+      "is_default": false,
+      "architecture": "yolo26s-seg",
+      "task": "segment",
+      "classes": [
+        "Pothole"
+      ],
+      "seed": 44,
+      "imgsz": 960,
+      "epochs": 150,
+      "batch": 27,
+      "ultralytics_version": "8.4.160",
+      "trained_date": "2026-09-24T03:17:38.145486+00:00",
+      "project": "benavidez-sanchez/potholeperu",
+      "size_bytes": 23433309,
+      "size_mb": 22.35,
+      "sha256": "a3fffdc8a8961b6010639e71bdcae171d25f6ead1585dacf4263ce8844003a7c",
+      "val_metrics": {
+        "box_precision": 0.8062,
+        "box_recall": 0.7756,
+        "box_map50": 0.8028,
+        "box_map50_95": 0.5341,
+        "mask_precision": 0.7929,
+        "mask_recall": 0.7481,
+        "mask_map50": 0.7722,
+        "mask_map50_95": 0.4457,
+        "fitness": 0.97982
+      }
+    }
+  ]
+}

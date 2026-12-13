@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baches Perú AI — Presentación CP1 | UPeU Posgrado 2026–2027</title>
+
+  <!-- Tipografía Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: '#1B365D',
+            tealbrand: '#0E7C7B',
+            steel: '#2C5E8A',
+            amberalert: '#B45309',
+            redalert: '#991B1B',
+            slatebg: '#EEF2F6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #EEF2F6;
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Contenedor de diapositiva panorámica 16:9 adaptable sin cortes */
+    .slide-card {
+      display: none;
+      width: 100%;
+      max-width: 1280px;
+      min-height: min(720px, calc(100vh - 116px));
+      background: #FFFFFF;
+      border-radius: 1rem;
+      box-shadow: 0 20px 45px -12px rgba(27, 54, 93, 0.14), 0 4px 12px rgba(27, 54, 93, 0.06);
+      border: 1px solid rgba(27, 54, 93, 0.08);
+      overflow-y: auto;
+      position: relative;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    .slide-card.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scrollbar sutil dentro de diapositivas en pantallas pequeñas */
+    .slide-card::-webkit-scrollbar,
+    .notes-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .slide-card::-webkit-scrollbar-thumb,
+    .notes-scroll::-webkit-scrollbar-thumb {
+      background: rgba(27, 54, 93, 0.22);
+      border-radius: 999px;
+    }
+
+    /* Estilos de impresión / Exportar a PDF diapositiva por diapositiva */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0.4cm;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      #top-bar, #bottom-bar, #notes-panel, #overview-modal, #toast-box {
+        display: none !important;
+      }
+      #stage-wrapper {
+        padding: 0 !important;
+        display: block !important;
+      }
+      .slide-card {
+        display: flex !important;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 0 !important;
+        min-height: 18.8cm !important;
+        max-width: 100% !important;
+        page-break-after: always;
+        break-after: page;
+        overflow: visible !important;
+      }
+      .slide-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slatebg select-none">
+
+  <!-- Toast informativo no intrusivo (reemplaza alert) -->
+  <div id="toast-box" class="fixed top-4 right-4 z-50 hidden bg-navy text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg border border-white/15 transition-opacity"></div>
+
+  <!-- BARRA SUPERIOR DE CONTROL -->
+  <header id="top-bar" class="w-full bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-2.5 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Marca, título breve e indicador de diapositiva -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow-sm">BP</div>
+          <div class="text-xs sm:text-sm font-bold text-navy leading-tight">
+            Baches Perú AI <span class="text-slate-400 font-normal">·</span> <span class="text-tealbrand font-semibold">UPeU 2026–2027</span>
+          </div>
+        </div>
+        <span id="top-slide-indicator" class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-navy">1 / 8</span>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-overview" type="button" title="Vista General (G)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-navy hover:bg-slate-200 transition flex items-center gap-1.5">
+          <span>⊞</span><span class="hidden sm:inline">Vista General</span>
+        </button>
+        <button id="btn-notes" type="button" title="Notas del expositor (N)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-navy/10 text-navy hover:bg-navy/20 transition flex items-center gap-1.5">
+          <span>📝</span><span class="hidden sm:inline">Guion (N)</span>
+        </button>
+        <button id="btn-fullscreen" type="button" title="Pantalla completa (F)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-navy text-white hover:bg-steel transition flex items-center gap-1.5">
+          <span>⛶</span><span class="hidden sm:inline">Pantalla Completa (F)</span>
+        </button>
+        <button id="btn-print" type="button" title="Imprimir o guardar como PDF" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+          <span>🖨</span><span class="hidden md:inline">Imprimir / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ESCENARIO PRINCIPAL DE DIAPOSITIVAS -->
+  <main id="stage-wrapper" class="flex-1 w-full flex items-center justify-center p-3 sm:p-5">
+
+    <!-- =========================================================
+         DIAPOSITIVA 1 — PORTADA INSTITUCIONAL
+         ========================================================= -->
+    <section class="slide-card active p-6 sm:p-10 justify-between bg-gradient-to-br from-white via-white to-slate-50" data-slide="1">
+      <!-- Encabezado institucional -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-navy text-white flex items-center justify-center font-extrabold text-sm shadow">UPeU</div>
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-navy tracking-wide uppercase">Universidad Peruana Unión • Escuela de Posgrado</p>
+            <p class="text-xs text-slate-500">Especialización en Ciencia de Datos (2026–2027) • Inteligencia Artificial</p>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-tealbrand/10 text-tealbrand border border-tealbrand/25">
+          <span class="w-2 h-2 rounded-full bg-tealbrand"></span>
+          CP1 — Definición del Proyecto Aplicado de IA (06/12/2026)
+        </span>
+      </div>
+
+      <!-- Cuerpo central -->
+      <div class="my-auto py-5">
+        <div class="inline-block px-3 py-1 rounded-lg bg-navy text-white text-xs font-bold tracking-widest uppercase mb-3">
+          Visión Computacional Edge + IA Generativa Normativa
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-navy tracking-tight leading-tight">
+          BACHES PERÚ <span class="text-tealbrand">AI</span>
+        </h1>
+        <p class="mt-3 text-base sm:text-xl text-slate-600 font-medium max-w-4xl leading-relaxed">
+          Sistema Multimodal de Detección y Segmentación de Instancias de Baches desde Parabrisas con Despliegue Edge y Capa Generativa RAG/Agente para Dictamen Técnico Vial
+        </p>
+
+        <!-- Integrantes y docente -->
+        <div class="mt-5 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700">
+            <span class="font-bold text-navy">Integrantes:</span> Benavidez Yzquierdo Sanchez • Jeson Daniel Chambi Aguilar
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700">
+            <span class="font-bold text-navy">Docente:</span> Dr. Marcondes Ricarte
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Tarjetas KPI destacadas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-3 border-t border-slate-200">
+        <div class="rounded-xl p-4 bg-navy text-white shadow-sm">
+          <div class="text-xs uppercase tracking-wider text-white/75 font-semibold">Corpus Peruano</div>
+          <div class="text-2xl font-extrabold mt-1">12,443 img</div>
+          <div class="text-xs text-white/85 mt-1">24,672 polígonos • Costa, Sierra y Selva</div>
+        </div>
+        <div class="rounded-xl p-4 bg-tealbrand text-white shadow-sm">
+          <div class="text-xs uppercase tracking-wider text-white/80 font-semibold">mAP@0.5 (3 Seeds)</div>
+          <div class="text-2xl font-extrabold mt-1">0.775 / 0.735</div>
+          <div class="text-xs text-white/90 mt-1">Box / Mask • YOLO26s-seg hold-out</div>
+        </div>
+        <div class="rounded-xl p-4 bg-steel text-white shadow-sm">
+          <div class="text-xs uppercase tracking-wider text-white/80 font-semibold">Despliegue Edge</div>
+          <div class="text-2xl font-extrabold mt-1">3.24 MB (~5 FPS)</div>
+          <div class="text-xs text-white/90 mt-1">YOLO26n-seg INT8 en Android Baches Perú</div>
+        </div>
+        <div class="rounded-xl p-4 bg-amberalert text-white shadow-sm">
+          <div class="text-xs uppercase tracking-wider text-white/85 font-semibold">Capa Generativa</div>
+          <div class="text-2xl font-extrabold mt-1">Agente + RAG</div>
+          <div class="text-xs text-white/90 mt-1">Normativa MTC + Supervisión Humana HITL</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 2 — PROBLEMA, CLIENTE Y EVIDENCIA INICIAL (CP1)
+         ========================================================= -->
+    <section class="slide-card p-6 sm:p-9 justify-between" data-slide="2">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">01 • Problema antes de la tecnología (CP1)</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Problema, Cliente y Evidencia Inicial</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy/10 text-navy">Diapositiva 2 / 8</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 my-auto py-4">
+        <!-- Columna izquierda: Magnitud del Problema -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-8 h-8 rounded-lg bg-redalert/10 text-redalert flex items-center justify-center font-bold">!</span>
+              <h3 class="text-lg font-bold text-navy">Magnitud del Problema Vial en el Perú</h3>
+            </div>
+            <div class="space-y-3 text-sm text-slate-700">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <div class="text-xs font-bold uppercase text-steel">Red Vial Nacional (MTC, 2024)</div>
+                <div class="text-xl font-extrabold text-navy mt-0.5">182,674.2 km</div>
+                <p class="text-xs text-slate-600 mt-1">Sistema Nacional de Carreteras (existentes y proyectadas) con alta heterogeneidad climática y geográfica.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-red-50/70 border border-red-200">
+                <div class="text-xs font-bold uppercase text-redalert">Alerta de Control Reciente (Sep. 2026)</div>
+                <div class="text-lg font-extrabold text-redalert mt-0.5">187 baches en solo 24 puntos urbanos</div>
+                <p class="text-xs text-slate-700 mt-1">Contraloría General de la República — Informe N.° 027-2026-OCI/0472-SVC en vías principales de Tacna.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <div class="text-xs font-bold uppercase text-amberalert">Dolores del Proceso Actual</div>
+                <ul class="mt-1.5 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                  <li>Recorridos manuales lentos con fotos aisladas sin geolocalización ni máscara de severidad.</li>
+                  <li>Clasificación subjetiva de gravedad y horas-hombre perdidas redactando oficios técnicos.</li>
+                  <li>Baja trazabilidad auditable ante OCI / Contraloría para priorizar cuadrillas de bacheo.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Cliente y Evidencia de Campo -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-8 h-8 rounded-lg bg-tealbrand/15 text-tealbrand flex items-center justify-center font-bold">✓</span>
+              <h3 class="text-lg font-bold text-navy">Cliente Beneficiario y Evidencia Piloto</h3>
+            </div>
+            <div class="space-y-3 text-sm text-slate-700">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <div class="text-xs font-bold uppercase text-tealbrand">Cliente Objetivo</div>
+                <p class="font-bold text-navy mt-0.5">Subgerencia de Infraestructura Vial y Mantenimiento Urbano</p>
+                <p class="text-xs text-slate-600 mt-1">Municipalidad Provincial peruana (modelo replicable en Unidades Zonales de Provías). Dos usuarios clave: <strong>(1) Inspector vehicular</strong> con smartphone en parabrisas y <strong>(2) Ingeniero Vial</strong> en gabinete.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <div class="text-xs font-bold uppercase text-steel">Evidencia Piloto Real ("Baches Perú" Android)</div>
+                <div class="grid grid-cols-3 gap-2 my-2 text-center">
+                  <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
+                    <div class="text-lg font-extrabold text-emerald-700">35</div>
+                    <div class="text-[11px] font-semibold text-emerald-800">Baja</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-amber-50 border border-amber-200">
+                    <div class="text-lg font-extrabold text-amberalert">17</div>
+                    <div class="text-[11px] font-semibold text-amberalert">Media</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-red-50 border border-red-200">
+                    <div class="text-lg font-extrabold text-redalert">5</div>
+                    <div class="text-[11px] font-semibold text-redalert">Alta</div>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600"><strong>57 reportes reales</strong> en galería • Inferencia <strong>166–190 ms</strong> (ciclo completo 215–275 ms, <strong>~5 FPS</strong>).</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-300">
+                <div class="text-xs font-bold uppercase text-amberalert">Brecha Operativa que Resuelve la Capa Generativa</div>
+                <p class="text-xs text-slate-700 mt-1">Aunque la app acelera el inventario en ruta, el inspector aún debe filtrar falsos positivos (charcos/noche) y redactar manualmente el informe citando normativa del MTC.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 flex justify-between border-t border-slate-200 pt-2.5">
+        <span>Fuente: MTC (2024), Contraloría General (2026) y piloto operativo Baches Perú.</span>
+        <span class="font-semibold text-navy">Propuesta de valor: Del parabrisas al dictamen técnico auditable</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 3 — SOLUCIÓN, ARQUITECTURA INTEGRADA Y ALCANCE
+         ========================================================= -->
+    <section class="slide-card p-6 sm:p-9 justify-between" data-slide="3">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">02 • Arquitectura End-to-End y Alcance</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Solución Integrada: Visión Edge + Agente RAG</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy/10 text-navy">Diapositiva 3 / 8</span>
+      </div>
+
+      <!-- Flujo interactivo de 4 pasos -->
+      <div class="my-auto py-3 space-y-4">
+        <div class="text-xs text-slate-500 flex items-center justify-between">
+          <span>Haz clic en cada etapa para resaltar su función técnica en el flujo <strong>Entrada → Procesamiento → Salida</strong>:</span>
+          <span class="font-semibold text-tealbrand">Flujo interactivo</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3" id="arch-steps">
+          <!-- Paso 1 -->
+          <button type="button" data-step="0" class="arch-step text-left rounded-2xl p-4 border-2 border-navy bg-navy/5 transition hover:shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-navy text-white text-[11px] font-bold">PASO 1 • EDGE</span>
+              <span class="text-navy font-bold">→</span>
+            </div>
+            <h3 class="font-bold text-sm text-navy">Captura Edge ("Baches Perú")</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Android CameraX, <strong>YOLO26n-seg INT8</strong> (416×416 + ROI 512×512), Track ID, GPS, Room DB + exportación CSV.
+            </p>
+          </button>
+
+          <!-- Paso 2 -->
+          <button type="button" data-step="1" class="arch-step text-left rounded-2xl p-4 border border-slate-200 bg-white transition hover:shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-steel text-white text-[11px] font-bold">PASO 2 • CV</span>
+              <span class="text-steel font-bold">→</span>
+            </div>
+            <h3 class="font-bold text-sm text-navy">Núcleo CV y Telemetría</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              <strong>YOLO26s-seg</strong> (960 px), contorno dominante, cálculo de área <strong>A_px</strong> y <strong>A_rel</strong>, anonimización Ley N.° 29733.
+            </p>
+          </button>
+
+          <!-- Paso 3 -->
+          <button type="button" data-step="2" class="arch-step text-left rounded-2xl p-4 border border-slate-200 bg-white transition hover:shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-tealbrand text-white text-[11px] font-bold">PASO 3 • GEN AI</span>
+              <span class="text-tealbrand font-bold">→</span>
+            </div>
+            <h3 class="font-bold text-sm text-navy">Baches Perú Copilot</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Agente LLM/VLM + verificación visual (alerta noche/lluvia/charcos) + <strong>RAG Normativo MTC</strong> (Conservación, EG-2013, PCI).
+            </p>
+          </button>
+
+          <!-- Paso 4 -->
+          <button type="button" data-step="3" class="arch-step text-left rounded-2xl p-4 border border-slate-200 bg-white transition hover:shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-amberalert text-white text-[11px] font-bold">PASO 4 • HITL</span>
+              <span class="text-amberalert font-bold">✓</span>
+            </div>
+            <h3 class="font-bold text-sm text-navy">Salida y Control Humano</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Ficha Técnica de Inspección Vial con citas MTC, matriz de priorización GPS y validación obligatoria del Ingeniero Vial.
+            </p>
+          </button>
+        </div>
+
+        <!-- Detalle dinámico del paso seleccionado -->
+        <div id="arch-detail" class="rounded-xl bg-navy text-white px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
+          <span><strong>Detalle Paso 1:</strong> Operación offline en parabrisas a ~5 FPS (166–170 ms) con modelo cuantizado de 3.24 MB; registra evidencia visual y coordenadas GPS sin requerir hardware especializado.</span>
+        </div>
+
+        <!-- Alcance Explícito hasta 09/01/2027 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4">
+            <div class="text-xs font-extrabold uppercase text-emerald-800 mb-1.5">✓ SÍ se implementa hasta el 09/01/2027</div>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
+              <li>Segmentación monoclase (Bache vs. Fondo) con YOLO26s-seg (3 seeds), baseline YOLO11s-seg y experimento nocturno (CP3).</li>
+              <li>App Android nativa (~5 FPS, Room/CSV) + App Web demostrable (Streamlit/Gradio) integrada con Agente + RAG MTC.</li>
+              <li>Evaluación cuantitativa RAG (fidelidad, citas, latencia) y pruebas de seguridad contra <em>prompt injection</em>.</li>
+            </ul>
+          </div>
+          <div class="rounded-xl bg-red-50/70 border border-red-200 p-4">
+            <div class="text-xs font-extrabold uppercase text-redalert mb-1.5">✕ NO está en alcance (Límites explícitos)</div>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
+              <li>Detección multiclase de todas las patologías viales (fisuras, ahuellamiento) o preentrenamiento desde cero.</li>
+              <li>Calibración topográfica certificada en cm/m² (LiDAR o estéreo): las medidas monoculares son referenciales.</li>
+              <li>Integración productiva con ERP municipales (SIAF/SIGA) o despliegue cloud pago de alta disponibilidad.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 flex justify-between border-t border-slate-200 pt-2.5">
+        <span>La capa generativa aporta valor operativo real (dictamen citado + control contextual), no decorativo.</span>
+        <span class="font-semibold text-navy">Supervisión Humana Obligatoria (HITL)</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 4 — FUNDAMENTACIÓN CIENTÍFICA Y MODELOS
+         ========================================================= -->
+    <section class="slide-card p-6 sm:p-9 justify-between" data-slide="4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">03 • Artículo Base (20/12) y Stack de Modelos</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Fundamentación Científica y Modelos Preentrenados</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy/10 text-navy">Diapositiva 4 / 8</span>
+      </div>
+
+      <div class="my-auto py-3 space-y-4">
+        <!-- Bloque superior: Artículo base y 4 brechas -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 rounded-2xl bg-navy/5 border border-navy/15 p-4">
+            <div class="text-xs font-extrabold uppercase text-navy mb-1">Artículo Base Propuesto para Validación CP1 y Exposición 20/12</div>
+            <p class="text-sm font-bold text-navy leading-snug">
+              De la Cruz-Moran et al. (2026). "QHAWAY: An Instance Segmentation and Monocular Distance Estimation ADAS for Vulnerable Road Users in Informal Andean Urban Corridors." <span class="text-tealbrand">Sensors 26(8):2569</span>
+            </p>
+            <p class="text-xs text-slate-600 mt-1">DOI: <span class="font-mono text-steel">10.3390/s26082569</span></p>
+            <div class="mt-2.5 pt-2.5 border-t border-navy/10 text-xs text-slate-700 space-y-1">
+              <p><strong>Complemento arquitectónico:</strong> YOLO26 (Jocher et al., 2026, <span class="font-mono">arXiv:2606.03748</span>) y RoadGuard (Mashrafi et al., 2026, <span class="font-mono">10.1016/j.ssc.2026.200616</span>).</p>
+              <p><strong>Articulación empírica:</strong> Corpus peruano propio y manuscrito <em>Baches Perú</em> (Yzquierdo & Chambi, 2026).</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl bg-tealbrand/5 border border-tealbrand/20 p-4">
+            <div class="text-xs font-extrabold uppercase text-tealbrand mb-2">4 Brechas de la Literatura que Resolvemos</div>
+            <ul class="text-xs text-slate-700 space-y-1.5">
+              <li class="flex gap-2"><span class="font-bold text-tealbrand">1.</span><span>Evaluación conjunta <strong>Box + Mask</strong> (no solo cajas aisladas).</span></li>
+              <li class="flex gap-2"><span class="font-bold text-tealbrand">2.</span><span><strong>Split agrupado por captura</strong> sin fuga temporal entre frames.</span></li>
+              <li class="flex gap-2"><span class="font-bold text-tealbrand">3.</span><span>Variabilidad en <strong>3 semillas</strong> + test nocturno disjunto (120 fr.).</span></li>
+              <li class="flex gap-2"><span class="font-bold text-tealbrand">4.</span><span><strong>Capa generativa RAG/Agente</strong> que traduce máscaras en dictamen MTC.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tabla compacta del Stack de Modelos -->
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="bg-navy text-white text-xs font-bold px-4 py-2 uppercase tracking-wider">Catálogo de Modelos Preentrenados y Capa Generativa</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-navy border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">Modelo / Componente</th>
+                  <th class="py-2.5 px-3 font-bold">Origen / Licencia</th>
+                  <th class="py-2.5 px-3 font-bold">Peso / Escala</th>
+                  <th class="py-2.5 px-3 font-bold">Rol en Baches Perú AI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-navy">YOLO26s-seg</td>
+                  <td class="py-2.5 px-3 text-slate-600">Ultralytics 8.4.x • AGPL-3.0</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-700">22.35 MiB</td>
+                  <td class="py-2.5 px-3 text-slate-700">Modelo principal ajustado (960 px, 150 épocas, 3 seeds).</td>
+                </tr>
+                <tr class="bg-slate-50/60">
+                  <td class="py-2.5 px-3 font-bold text-tealbrand">YOLO26n-seg INT8</td>
+                  <td class="py-2.5 px-3 text-slate-600">TFLite • Apache-2.0 / AGPL-3.0</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-700">3.24 MB</td>
+                  <td class="py-2.5 px-3 text-slate-700">Despliegue Edge en Android ("Baches Perú", ~5 FPS).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-steel">YOLO11s-seg</td>
+                  <td class="py-2.5 px-3 text-slate-600">Ultralytics 8.4.x • AGPL-3.0</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-700">19.59 MiB (10.07M)</td>
+                  <td class="py-2.5 px-3 text-slate-700">Línea base arquitectónica (113 capas; 9.3 ms en Tesla T4).</td>
+                </tr>
+                <tr class="bg-slate-50/60">
+                  <td class="py-2.5 px-3 font-bold text-amberalert">LLM/VLM + Embeddings</td>
+                  <td class="py-2.5 px-3 text-slate-600">Gemini 2.5 Flash / Qwen2.5-VL-7B • MIT</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-700">Tier gratis / 4-bit</td>
+                  <td class="py-2.5 px-3 text-slate-700">Agente + Embeddings <span class="font-mono">multilingual-e5-base / bge-m3</span> + ChromaDB/FAISS.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 flex justify-between border-t border-slate-200 pt-2.5">
+        <span>Sujeto a validación final del artículo base por el docente en CP1 (06/12/2026).</span>
+        <span class="font-semibold text-navy">Reproducibilidad y pesos verificables</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 5 — INGENIERÍA DE DATOS Y PROTOCOLO SIN FUGA (CP2)
+         ========================================================= -->
+    <section class="slide-card p-6 sm:p-9 justify-between" data-slide="5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">04 • Arquitectura de Datos y Control de Fuga (CP2)</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Ingeniería de Datos y Protocolo sin Fuga</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy/10 text-navy">Diapositiva 5 / 8</span>
+      </div>
+
+      <div class="my-auto py-3 space-y-4">
+        <!-- 3 Repositorios estrictamente separados -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="rounded-2xl p-4 bg-navy/5 border border-navy/15">
+            <div class="text-xs font-extrabold uppercase text-navy">1. Dataset CV ("potholes peru 2026")</div>
+            <div class="text-lg font-extrabold text-navy mt-1">12,443 img • 24,672 polígonos</div>
+            <p class="text-xs text-slate-700 mt-1"><strong>8,278 positivas (66.5%)</strong> + <strong>4,164 negativas (33.5%)</strong> incluidas contra sombras, parches y tapas de buzón.</p>
+            <p class="text-[11px] font-mono text-steel mt-2">Zenodo: 10.5281/zenodo.23028710</p>
+          </div>
+          <div class="rounded-2xl p-4 bg-tealbrand/5 border border-tealbrand/20">
+            <div class="text-xs font-extrabold uppercase text-tealbrand">2. Corpus RAG Normativo</div>
+            <div class="text-lg font-extrabold text-navy mt-1">Normativa Vial Peruana</div>
+            <p class="text-xs text-slate-700 mt-1">Manual de Carreteras (Conservación Vial MTC), Especificaciones EG-2013, Manual de Pavimentos y guía PCI (ASTM D6433).</p>
+            <p class="text-[11px] font-semibold text-tealbrand mt-2">Desacoplado del entrenamiento CV</p>
+          </div>
+          <div class="rounded-2xl p-4 bg-slate-100 border border-slate-200">
+            <div class="text-xs font-extrabold uppercase text-steel">3. Base Operativa de Campo</div>
+            <div class="text-lg font-extrabold text-navy mt-1">Room DB + CSV / JSON</div>
+            <p class="text-xs text-slate-700 mt-1">Persistencia local en Android con GPS (±m), Track ID, confianza, área A_px, fracción A_rel y evidencias visuales.</p>
+            <p class="text-[11px] font-semibold text-slate-600 mt-2">Entrada directa al Agente Copilot</p>
+          </div>
+        </div>
+
+        <!-- Pipeline de calidad y privacidad -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <div class="text-xs font-extrabold uppercase text-navy mb-2">Pipeline de Calidad, Ética y Aumento Controlado</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-700">
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <div class="font-bold text-navy mb-1">Limpieza Estricta</div>
+              Vista frontal de asfalto; exclusión de oclusión <strong>&gt;50%</strong>, <em>motion blur</em> severo y redundancia temporal <strong>SSIM &gt; 0.98</strong>.
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <div class="font-bold text-tealbrand mb-1">Privacidad (Ley N.° 29733)</div>
+              Difuminado sistemático de <strong>rostros y placas vehiculares</strong> previo al almacenamiento y publicación abierta.
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <div class="font-bold text-steel mb-1">Roboflow + SAM (3x Train)</div>
+              Aumento solo en train: zoom 0–20%, rot ±7°, tono ±15%, sat ±25%, exp ±10%, ruido 0.1%. Sin GANs.
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra visual de Partición Agrupada sin Fuga -->
+        <div class="rounded-2xl bg-white border border-slate-200 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold uppercase text-navy">Partición Agrupada por Sesión de Captura (80 / 10 / 10 — Sin Fuga Temporal)</span>
+            <span class="text-xs font-bold text-redalert bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">+ Test Nocturno Disjunto: 120 frames fuera del split</span>
+          </div>
+          <div class="w-full h-9 rounded-xl overflow-hidden flex text-xs font-bold text-white shadow-inner">
+            <div class="bg-navy flex items-center justify-center" style="width: 80%">Train: 9,953 (80%)</div>
+            <div class="bg-steel flex items-center justify-center" style="width: 10%">Val: 1,244</div>
+            <div class="bg-tealbrand flex items-center justify-center" style="width: 10%">Test: 1,245</div>
+          </div>
+          <div class="mt-2 text-xs text-slate-600 flex flex-wrap justify-between gap-2">
+            <span>• Evaluación oficial en hold-out: <strong>828 imágenes con objetos (2,530 instancias)</strong>.</span>
+            <span>• Mismas particiones exactas para <strong>YOLO26s-seg</strong> y <strong>YOLO11s-seg</strong>.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 flex justify-between border-t border-slate-200 pt-2.5">
+        <span>Cobertura geográfica: Costa, Sierra y Selva del Perú.</span>
+        <span class="font-semibold text-navy">Protocolo anti-leakage (Kapoor & Narayanan, 2023)</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 6 — RESULTADOS EXPERIMENTALES Y DESPLIEGUE EDGE
+         ========================================================= -->
+    <section class="slide-card p-6 sm:p-9 justify-between" data-slide="6">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">05 • Evidencia Cuantitativa y Rendimiento Móvil</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Resultados Experimentales y Despliegue Edge</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy/10 text-navy">Diapositiva 6 / 8</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-3 items-stretch">
+        <!-- Izquierda: Gráfico Chart.js con alternador -->
+        <div class="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 id="chart-title" class="text-sm font-bold text-navy">Hold-Out Agrupado (828 img) vs. Test Nocturno (120 fr.)</h3>
+            <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-xs">
+              <button id="btn-chart-map" type="button" class="px-2.5 py-1 rounded-md font-bold bg-navy text-white transition">mAP@0.5</button>
+              <button id="btn-chart-seed42" type="button" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-navy transition">Perfil Seed 42</button>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[280px] w-full">
+            <canvas id="resultsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Derecha: Hallazgos clave y Despliegue Edge -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-3">
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase text-navy">Hallazgos Metodológicos Clave</div>
+            <div class="text-xs text-slate-700 space-y-2">
+              <p class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                <strong class="text-emerald-800">Control de fuga confirmado:</strong> Brecha Val→Test mínima de <strong>-1.0 pp (Box)</strong> y <strong>-0.6 pp (Mask)</strong> en Seed 42.
+              </p>
+              <p class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <strong class="text-navy">Variabilidad inter-semilla (4.1 pp):</strong> Media YOLO26s (0.775 ± 0.021) en paridad con YOLO11s (0.777) en Box; Seed 42 lidera en Mask (0.768 vs 0.733).
+              </p>
+              <p class="p-2.5 rounded-lg bg-red-50 border border-red-200">
+                <strong class="text-redalert">Alerta Nocturna Honesta:</strong> En 120 frames inéditos, mAP@0.5 cae a <strong>0.183 / 0.170</strong> (Recall ~0.19–0.23) → foco experimental en CP3 + alerta del Agente.
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-navy text-white p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-teal-300">Despliegue Edge — App Android "Baches Perú"</div>
+            <div class="grid grid-cols-2 gap-2 my-2">
+              <div class="bg-white/10 rounded-lg p-2">
+                <div class="text-base font-extrabold">3.24 MB</div>
+                <div class="text-[11px] text-white/80">YOLO26n-seg INT8</div>
+              </div>
+              <div class="bg-white/10 rounded-lg p-2">
+                <div class="text-base font-extrabold">166–170 ms</div>
+                <div class="text-[11px] text-white/80">~5 FPS (Honor X8c / A32)</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-amber-200 leading-snug">
+              <strong>Nota técnica:</strong> Las longitudes/áreas en pantalla (<span class="font-mono">MONOCULAR_GROUND_PLANE_V1</span>) son estimaciones monoculares preliminares, no mediciones métricas de campo.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 flex justify-between border-t border-slate-200 pt-2.5">
+        <span>Evaluación oficial: 828 imágenes con objetos / 2,530 instancias (semillas 42, 43 y 44).</span>
+        <span class="font-semibold text-navy">Transparencia empírica y análisis de fallas</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 7 — CAPA GENERATIVA, SEGURIDAD Y VIABILIDAD
+         ========================================================= -->
+    <section class="slide-card p-6 sm:p-9 justify-between" data-slide="7">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">06 • Ingeniería Generativa (CP4), Cómputo y Seguridad</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Baches Perú Copilot, Viabilidad y Seguridad IA</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy/10 text-navy">Diapositiva 7 / 8</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-auto py-3">
+        <!-- Izquierda: Capa Generativa (Copilot RAG/Agente) -->
+        <div class="rounded-2xl bg-tealbrand/5 border border-tealbrand/20 p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold uppercase text-tealbrand mb-2">Baches Perú Copilot — Arquitectura RAG + Agente (CP4)</div>
+            <div class="space-y-2.5 text-xs text-slate-700">
+              <div class="bg-white rounded-xl p-3 border border-tealbrand/15">
+                <div class="font-bold text-navy">Recuperación Normativa Híbrida</div>
+                <p class="mt-1">Chunking jerárquico (<strong>600 tokens, overlap 100</strong>) con metadatos de capítulo/artículo/página + búsqueda híbrida (<strong>coseno + BM25, top-k=5</strong>) en ChromaDB/FAISS.</p>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-tealbrand/15">
+                <div class="font-bold text-navy mb-1.5">4 Herramientas Controladas del Agente (Pydantic)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px]">
+                  <span class="px-2 py-1 rounded bg-slate-100 text-navy">1. parse_baches_csv()</span>
+                  <span class="px-2 py-1 rounded bg-slate-100 text-navy">2. analyze_visual_context()</span>
+                  <span class="px-2 py-1 rounded bg-slate-100 text-navy">3. query_mtc_normativa()</span>
+                  <span class="px-2 py-1 rounded bg-slate-100 text-navy">4. build_inspection_report()</span>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-tealbrand/15">
+                <div class="font-bold text-navy">Evaluación Planificada (25 Escenarios Reales)</div>
+                <p class="mt-1">Fidelidad y citas (RAGAS + auditoría manual), relevancia técnica (1–5), tasa de éxito JSON, latencia, costos y validación práctica con un <strong>Ingeniero Vial</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Derecha: Viabilidad Técnica y Seguridad Responsable -->
+        <div class="flex flex-col justify-between gap-3.5">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <div class="text-xs font-extrabold uppercase text-navy mb-2">Viabilidad Técnica de Cómputo (CP1 / CP3)</div>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+              <li><strong>Entorno GPU:</strong> NVIDIA Tesla T4 (16 GB VRAM), precisión mixta AMP, 960 px batch 27 (inferencia T4 YOLO11s: <strong>9.3 ms/img</strong>).</li>
+              <li><strong>Costos optimizados:</strong> Tier gratuito API LLM o modelos abiertos cuantizados (4-bit) y ChromaDB local sin servidor pago.</li>
+              <li><strong>Plan Alternativo de Contingencia:</strong> Si hay límites de cuota GPU en CP3, se aplicará congelamiento parcial (<span class="font-mono">freeze=10</span>), resolución 640 px o subconjunto estratificado día+noche.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-300 p-4">
+            <div class="text-xs font-extrabold uppercase text-amberalert mb-2">Seguridad IA y Uso Responsable</div>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+              <li><strong>Pruebas de Prompt Injection:</strong> Suite reproducible frente a inyección directa e indirecta en campos CSV o metadatos (p. ej., intentos de degradar severidad).</li>
+              <li><strong>Defensas activas:</strong> Delimitación XML/JSON de datos no confiables, validación estricta Pydantic y herramientas de solo lectura.</li>
+              <li><strong>Gobernanza:</strong> Cero credenciales en Git (<span class="font-mono">.env</span> en <span class="font-mono">.gitignore</span>), privacidad Ley N.° 29733 y firma obligatoria del Ingeniero Vial (<strong>HITL</strong>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 flex justify-between border-t border-slate-200 pt-2.5">
+        <span>Sin decisiones críticas automatizadas sin supervisión humana.</span>
+        <span class="font-semibold text-navy">Viabilidad técnica y seguridad verificables</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 8 — CRONOGRAMA MAESTRO, ROLES Y REPOSITORIOS
+         ========================================================= -->
+    <section class="slide-card p-6 sm:p-9 justify-between" data-slide="8">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand">07 • Plan de Ejecución, Roles y Reproducibilidad</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Cronograma Maestro (CP1–Final) y Roles</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy/10 text-navy">Diapositiva 8 / 8</span>
+      </div>
+
+      <div class="my-auto py-3 space-y-4">
+        <!-- Línea de tiempo de 6 hitos -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold uppercase text-navy">Hoja de Ruta de Entregas (GitHub PR + Presentación)</span>
+            <span class="text-[11px] font-semibold text-slate-600">+ Aspecto Formativo (5%) = <strong>100% Nota Final</strong></span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div class="rounded-xl p-3 bg-navy text-white border border-navy">
+              <div class="text-[11px] font-bold text-teal-300">CP1 • 10%</div>
+              <div class="text-xs font-extrabold mt-0.5">Definición</div>
+              <div class="text-[11px] text-white/85 mt-1">PR: 04/12<br/>Pres: 06/12</div>
+            </div>
+            <div class="rounded-xl p-3 bg-steel text-white">
+              <div class="text-[11px] font-bold text-sky-200">CP2 • 10%</div>
+              <div class="text-xs font-extrabold mt-0.5">Datos & Base</div>
+              <div class="text-[11px] text-white/85 mt-1">PR: 11/12<br/>Pres: 13/12</div>
+            </div>
+            <div class="rounded-xl p-3 bg-indigo-700 text-white">
+              <div class="text-[11px] font-bold text-indigo-200">ORAL • 25%</div>
+              <div class="text-xs font-extrabold mt-0.5">Artículo Base</div>
+              <div class="text-[11px] text-white/85 mt-1">20/12/2026<br/>(15+5 min)</div>
+            </div>
+            <div class="rounded-xl p-3 bg-tealbrand text-white">
+              <div class="text-[11px] font-bold text-teal-200">CP3 • 10%</div>
+              <div class="text-xs font-extrabold mt-0.5">Ajuste Fino</div>
+              <div class="text-[11px] text-white/85 mt-1">PR: 25/12*<br/>Pres: 27/12</div>
+            </div>
+            <div class="rounded-xl p-3 bg-emerald-700 text-white">
+              <div class="text-[11px] font-bold text-emerald-200">CP4 • 10%</div>
+              <div class="text-xs font-extrabold mt-0.5">App + RAG</div>
+              <div class="text-[11px] text-white/85 mt-1">PR: 01/01*<br/>Pres: 03/01</div>
+            </div>
+            <div class="rounded-xl p-3 bg-amberalert text-white">
+              <div class="text-[11px] font-bold text-amber-200">FINAL • 30%</div>
+              <div class="text-xs font-extrabold mt-0.5">Defensa + PDF</div>
+              <div class="text-[11px] text-white/90 mt-1">09/01/2027<br/>Overleaf + Demo</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">*Entrega anticipada planificada durante la semana previa por coincidencia con feriados (25/12 y 01/01).</p>
+        </div>
+
+        <!-- División equitativa de roles -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="w-7 h-7 rounded-lg bg-navy text-white text-xs font-bold flex items-center justify-center">BY</span>
+              <h3 class="text-sm font-bold text-navy">Benavidez Yzquierdo Sanchez</h3>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Despliegue Edge en Android ("Baches Perú" TFLite INT8), aplicación web demostrativa, orquestación de la capa generativa (Agente + RAG normativo MTC) y suite de pruebas de seguridad <em>Prompt Injection</em>.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="w-7 h-7 rounded-lg bg-tealbrand text-white text-xs font-bold flex items-center justify-center">JC</span>
+              <h3 class="text-sm font-bold text-navy">Jeson Daniel Chambi Aguilar</h3>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Curación y anotación Roboflow + SAM, auditoría del split agrupado sin fuga (80/10/10), entrenamiento multiesemilla y experimento de robustez nocturna (CP3), y evaluación cuantitativa integral (CV + RAG).
+            </p>
+          </div>
+        </div>
+
+        <!-- Enlaces verificables -->
+        <div class="rounded-xl bg-navy/5 border border-navy/15 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><strong class="text-navy">GitHub Datos:</strong> <span class="font-mono text-steel">BenavidezYzquierdoSanchez/data_pothole</span></div>
+          <div><strong class="text-navy">GitHub App:</strong> <span class="font-mono text-steel">yzquierdo1802-cpu/pothole_android_yolo26n</span></div>
+          <div><strong class="text-navy">Zenodo:</strong> <span class="font-mono text-tealbrand">doi:10.5281/zenodo.23028710</span></div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 flex justify-between border-t border-slate-200 pt-2.5">
+        <span>Gracias por su atención — Preguntas y retroalimentación (3 minutos).</span>
+        <span class="font-semibold text-navy">UPeU Posgrado • 2026–2027</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA INFERIOR DE NAVEGACIÓN Y PROGRESO -->
+  <footer id="bottom-bar" class="w-full bg-white border-t border-slate-200 px-3 sm:px-6 py-2.5 sticky bottom-0 z-30">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <button id="btn-prev" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 text-navy font-semibold text-xs sm:text-sm hover:bg-slate-200 disabled:opacity-40 transition flex items-center gap-1.5">
+        <span>←</span><span>Anterior</span>
+      </button>
+
+      <!-- Progreso -->
+      <div class="flex-1 max-w-md flex flex-col items-center gap-1">
+        <div class="flex items-center justify-between w-full text-[11px] font-semibold text-slate-500">
+          <span id="slide-counter">Diapositiva 1 / 8</span>
+          <span class="hidden sm:inline">Teclas: ← → • Espacio • 1–8 • N • F</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-tealbrand transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+      </div>
+
+      <button id="btn-next" type="button" class="px-3.5 py-2 rounded-xl bg-navy text-white font-semibold text-xs sm:text-sm hover:bg-steel disabled:opacity-40 transition flex items-center gap-1.5">
+        <span>Siguiente</span><span>→</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- PANEL LATERAL DE GUION / NOTAS (TECLA N) -->
+  <aside id="notes-panel" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-2xl border-l border-slate-200 z-40 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 bg-navy text-white flex items-center justify-between">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-teal-300 font-bold">Guion Cronometrado CP1 (5 min)</div>
+        <div id="notes-slide-title" class="text-sm font-bold mt-0.5">Diapositiva 1 — Portada</div>
+      </div>
+      <button id="btn-close-notes" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+    </div>
+    <div class="p-4 flex-1 overflow-y-auto notes-scroll space-y-4 text-xs sm:text-sm">
+      <div class="flex items-center justify-between bg-slate-100 rounded-xl p-3 border border-slate-200">
+        <div>
+          <div class="text-[11px] uppercase font-bold text-slate-500">Expositor Sugerido</div>
+          <div id="notes-speaker" class="font-bold text-navy mt-0.5">Benavidez Yzquierdo Sanchez</div>
+        </div>
+        <span id="notes-duration" class="px-2.5 py-1 rounded-lg bg-tealbrand text-white font-mono font-bold text-xs">0:25</span>
+      </div>
+
+      <div>
+        <div class="text-[11px] uppercase font-bold text-tealbrand mb-1.5">Guion de Exposición</div>
+        <p id="notes-script" class="text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200"></p>
+      </div>
+
+      <div>
+        <div class="text-[11px] uppercase font-bold text-amberalert mb-1.5">Posible Pregunta del Docente y Respuesta Clave</div>
+        <div id="notes-qa" class="text-slate-700 leading-relaxed bg-amber-50/70 p-3.5 rounded-xl border border-amber-200"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL DE VISTA GENERAL -->
+  <div id="overview-modal" class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 class="text-base font-extrabold text-navy">Vista General — 8 Diapositivas (Baches Perú AI)</h3>
+        <button id="btn-close-overview" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy font-bold">✕</button>
+      </div>
+      <div id="overview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- LÓGICA JAVASCRIPT -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide-card'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      // Datos del guion cronometrado (suma ~5:00 min)
+      const slideNotes = [
+        {
+          title: 'Diapositiva 1 — Portada Institucional',
+          speaker: 'Benavidez Yzquierdo Sanchez',
+          duration: '0:25',
+          script: 'Buenos días Dr. Ricarte y compañeros. Presentamos Baches Perú AI, un sistema multimodal que une visión computacional en el borde con una capa generativa RAG/Agente para transformar la detección de baches desde el parabrisas en dictámenes técnicos normativos para municipalidades peruanas.',
+          qa: '<strong>P:</strong> ¿Qué ya tienen construido y qué es nuevo?<br/><strong>R:</strong> Contamos con el corpus peruano (12,443 img), el modelo ajustado YOLO26-seg y la app Android a ~5 FPS. Lo nuevo del curso es la capa generativa Copilot (Agente + RAG MTC), el experimento nocturno en CP3 y las pruebas de seguridad.'
+        },
+        {
+          title: 'Diapositiva 2 — Problema, Cliente y Evidencia',
+          speaker: 'Benavidez Yzquierdo Sanchez',
+          duration: '0:40',
+          script: 'Partimos del problema real: el Perú tiene más de 182 mil km de red vial y en septiembre de 2026 la Contraloría detectó 187 baches en solo 24 puntos de Tacna. Nuestro cliente es una Subgerencia de Infraestructura Vial municipal. En un piloto real con nuestra app registramos 57 reportes a ~5 FPS, pero confirmamos la brecha clave: el inspector aún debe filtrar falsos positivos y redactar manualmente el informe citando al MTC.',
+          qa: '<strong>P:</strong> ¿Requieren convenio formal con la municipalidad?<br/><strong>R:</strong> No, es un caso aplicado sobre flujos municipales reales y validaremos el prototipo en CP4 con al menos un ingeniero civil/supervisor vial.'
+        },
+        {
+          title: 'Diapositiva 3 — Solución, Arquitectura y Alcance',
+          speaker: 'Benavidez Yzquierdo Sanchez',
+          duration: '0:45',
+          script: 'Nuestra arquitectura conecta cuatro pasos: la app Android captura y segmenta en el borde; el núcleo CV calcula áreas relativas A_px y A_rel respetando la Ley 29733; Baches Perú Copilot verifica contexto visual (noche/charcos) y consulta normativa del MTC vía RAG; y finalmente genera una Ficha Técnica con supervisión humana obligatoria. Definimos explícitamente qué NO hacemos: sin multiclase completa ni calibración LiDAR en centímetros.',
+          qa: '<strong>P:</strong> ¿La capa LLM es realmente necesaria?<br/><strong>R:</strong> Sí, sin ella el usuario solo recibe un CSV crudo; el agente automatiza el filtrado contextual y la fundamentación normativa MTC con citas verificables.'
+        },
+        {
+          title: 'Diapositiva 4 — Artículo Base y Modelos',
+          speaker: 'Jeson Daniel Chambi Aguilar',
+          duration: '0:40',
+          script: 'Para la exposición crítica del 20 de diciembre proponemos como artículo base revisado por pares QHAWAY (Sensors, 2026), que aborda segmentación de instancias y estimación monocular en corredores andinos, complementado por YOLO26 y RoadGuard, y articulado con nuestro manuscrito Baches Perú. Resolvemos cuatro brechas: evaluación conjunta Box+Mask, split agrupado sin fuga, 3 semillas y capa generativa.',
+          qa: '<strong>P:</strong> ¿Por qué usar YOLO26s-seg y YOLO26n-seg INT8?<br/><strong>R:</strong> YOLO26s-seg maximiza precisión en laboratorio/web (960 px), mientras YOLO26n-seg cuantizado a INT8 (3.24 MB) permite ~5 FPS reales en smartphones de gama media.'
+        },
+        {
+          title: 'Diapositiva 5 — Datos y Protocolo sin Fuga (CP2)',
+          speaker: 'Jeson Daniel Chambi Aguilar',
+          duration: '0:40',
+          script: 'Separamos estrictamente tres fuentes: el dataset CV de 12,443 imágenes con 33.5% de negativos contra sombras y buzones, el corpus documental RAG del MTC y la base operativa Room/CSV. Aplicamos filtro SSIM > 0.98, difuminado de rostros y placas por Ley 29733 y partición agrupada por captura 80/10/10, reservando 120 frames nocturnos completamente fuera del split.',
+          qa: '<strong>P:</strong> ¿Cómo garantizan que no hay fuga temporal?<br/><strong>R:</strong> Todos los fotogramas de una misma sesión de recorrido quedan confinados en una sola partición (train, val o test).'
+        },
+        {
+          title: 'Diapositiva 6 — Resultados y Despliegue Edge',
+          speaker: 'Jeson Daniel Chambi Aguilar',
+          duration: '0:45',
+          script: 'En el hold-out de 828 imágenes y 2,530 instancias, YOLO26s-seg logra 0.775 en Box y 0.735 en Mask mAP@0.5 en tres semillas, con brecha mínima Val-Test de 1 punto porcentual. Sin embargo, somos transparentes con la limitación nocturna: en 120 frames inéditos el mAP cae a 0.183 por pérdida de recall. En Android logramos 166–170 ms por frame (~5 FPS), aclarando que las medidas monoculares son referenciales.',
+          qa: '<strong>P:</strong> ¿Qué harán con la caída nocturna?<br/><strong>R:</strong> En CP3 probaremos mitigación controlada (mejora de contraste/aumentación fotométrica manteniendo el test nocturno aislado) y en CP4 el Agente emitirá alerta automática de baja sensibilidad.'
+        },
+        {
+          title: 'Diapositiva 7 — Copilot RAG, Viabilidad y Seguridad',
+          speaker: 'Benavidez Yzquierdo Sanchez',
+          duration: '0:35',
+          script: 'Baches Perú Copilot usa chunking jerárquico de 600 tokens, búsqueda híbrida coseno más BM25 y cuatro herramientas Pydantic controladas, evaluado en 25 escenarios reales. Técnicamente es viable en Tesla T4 (16 GB) con plan de contingencia de congelamiento parcial si faltan cuotas GPU. En seguridad incluiremos pruebas de prompt injection directo e indirecto y supervisión humana obligatoria.',
+          qa: '<strong>P:</strong> ¿Cómo evitan alucinaciones normativas?<br/><strong>R:</strong> Temperatura baja, citas obligatorias de capítulo/página recuperadas del corpus MTC, validación Pydantic y revisión obligatoria del ingeniero.'
+        },
+        {
+          title: 'Diapositiva 8 — Cronograma, Roles y Repositorios',
+          speaker: 'Jeson Daniel Chambi Aguilar',
+          duration: '0:30',
+          script: 'Cerramos con el cronograma alineado a todos los checkpoints hasta el 9 de enero de 2027, contemplando entregas anticipadas para los feriados de CP3 y CP4. Dividimos el liderazgo equitativamente con revisión cruzada de Pull Requests para asegurar dominio técnico individual en la defensa final. Los datos de prueba y la app ya están publicados en GitHub y Zenodo. Muchas gracias.',
+          qa: '<strong>P:</strong> ¿Ambos integrantes dominarán la capa generativa y el entrenamiento?<br/><strong>R:</strong> Sí, trabajamos con PRs revisados en pares para que ambos podamos explicar código, métricas y decisiones en la defensa individual.'
+        }
+      ];
+
+      // Detalles interactivos de la Diapositiva 3
+      const archDetails = [
+        '<strong>Detalle Paso 1 (Edge):</strong> Operación offline en parabrisas a ~5 FPS (166–170 ms) con YOLO26n-seg INT8 de 3.24 MB; registra evidencia visual, Track ID y coordenadas GPS en Room/CSV.',
+        '<strong>Detalle Paso 2 (Núcleo CV):</strong> YOLO26s-seg (960 px) segmenta el contorno poligonal dominante para calcular A_px y A_rel, con difuminado previo de rostros y placas (Ley N.° 29733).',
+        '<strong>Detalle Paso 3 (Copilot RAG/Agente):</strong> Verifica brillo/lluvia/charcos con VLM y recupera criterios del Manual de Conservación Vial y EG-2013 mediante búsqueda híbrida (coseno + BM25).',
+        '<strong>Detalle Paso 4 (Salida HITL):</strong> Genera la Ficha Técnica de Inspección Vial con citas verificables, matriz de priorización GPS, alerta de calibración monocular y firma del Ingeniero Vial.'
+      ];
+
+      // Elementos DOM
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      const counterEl = document.getElementById('slide-counter');
+      const topIndicatorEl = document.getElementById('top-slide-indicator');
+      const progressEl = document.getElementById('progress-bar');
+      const notesPanel = document.getElementById('notes-panel');
+      const overviewModal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+      const toastBox = document.getElementById('toast-box');
+
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastBox.classList.add('hidden'), 2400);
+      }
+
+      // Renderizar Vista General
+      slideNotes.forEach((n, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left p-3 rounded-xl border border-slate-200 hover:border-tealbrand hover:bg-tealbrand/5 transition flex items-center justify-between gap-2';
+        btn.innerHTML = `
+          <div>
+            <div class="text-xs font-extrabold text-navy">${n.title}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${n.speaker} • ${n.duration}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-navy font-bold text-xs">${idx + 1}</span>
+        `;
+        btn.addEventListener('click', () => {
+          goToSlide(idx);
+          overviewModal.classList.add('hidden');
+          overviewModal.classList.remove('flex');
+        });
+        overviewGrid.appendChild(btn);
+      });
+
+      // Gráfico Chart.js (Diapositiva 6)
+      let resultsChart = null;
+      let chartMode = 'map'; // 'map' | 'seed42'
+
+      function renderChart() {
+        const canvas = document.getElementById('resultsChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+        if (resultsChart) resultsChart.destroy();
+
+        const titleEl = document.getElementById('chart-title');
+
+        if (chartMode === 'map') {
+          titleEl.textContent = 'Hold-Out Agrupado (828 img) vs. Test Nocturno (120 fr.)';
+          resultsChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['YOLO26s s42', 'YOLO26s s43', 'YOLO26s s44', 'YOLO26s Media', 'YOLO11s (1s)', 'Noche (120 fr.)'],
+              datasets: [
+                {
+                  label: 'Box mAP@0.5',
+                  data: [0.796, 0.774, 0.755, 0.775, 0.777, 0.183],
+                  backgroundColor: ['#1B365D', '#1B365D', '#1B365D', '#0F2544', '#2C5E8A', '#991B1B'],
+                  borderRadius: 6
+                },
+                {
+                  label: 'Mask mAP@0.5',
+                  data: [0.768, 0.724, 0.714, 0.735, 0.733, 0.170],
+                  backgroundColor: ['#0E7C7B', '#0E7C7B', '#0E7C7B', '#0A5E5D', '#5BA4E5', '#E06D6D'],
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'top', labels: { font: { family: 'Inter', size: 11, weight: '600' } } },
+                tooltip: { enabled: true }
+              },
+              scales: {
+                y: { min: 0, max: 0.9, ticks: { stepSize: 0.2 }, grid: { color: '#E2E8F0' } },
+                x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+              }
+            }
+          });
+        } else {
+          titleEl.textContent = 'Perfil Detallado YOLO26s-seg — Seed 42 (828 img / 2,530 inst.)';
+          resultsChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Precision', 'Recall', 'F1-Score', 'mAP@0.5', 'mAP@0.75', 'mAP@0.5-0.95'],
+              datasets: [
+                {
+                  label: 'Box (Detección)',
+                  data: [0.820, 0.748, 0.782, 0.796, 0.555, 0.519],
+                  backgroundColor: '#1B365D',
+                  borderRadius: 6
+                },
+                {
+                  label: 'Mask (Segmentación)',
+                  data: [0.812, 0.710, 0.758, 0.768, 0.446, 0.440],
+                  backgroundColor: '#0E7C7B',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'top', labels: { font: { family: 'Inter', size: 11, weight: '600' } } }
+              },
+              scales: {
+                x: { min: 0, max: 0.95, grid: { color: '#E2E8F0' } },
+                y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+              }
+            }
+          });
+        }
+      }
+
+      // Alternador de gráfico
+      const btnMap = document.getElementById('btn-chart-map');
+      const btnSeed42 = document.getElementById('btn-chart-seed42');
+      btnMap.addEventListener('click', () => {
+        chartMode = 'map';
+        btnMap.className = 'px-2.5 py-1 rounded-md font-bold bg-navy text-white transition';
+        btnSeed42.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-navy transition';
+        renderChart();
+      });
+      btnSeed42.addEventListener('click', () => {
+        chartMode = 'seed42';
+        btnSeed42.className = 'px-2.5 py-1 rounded-md font-bold bg-navy text-white transition';
+        btnMap.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-navy transition';
+        renderChart();
+      });
+
+      // Interactividad pasos arquitectura (Diapositiva 3)
+      const archButtons = Array.from(document.querySelectorAll('.arch-step'));
+      const archDetailEl = document.getElementById('arch-detail');
+      archButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const step = Number(btn.dataset.step);
+          archButtons.forEach((b, i) => {
+            if (i === step) {
+              b.classList.add('border-2', 'border-navy', 'bg-navy/5');
+              b.classList.remove('border', 'border-slate-200', 'bg-white');
+            } else {
+              b.classList.remove('border-2', 'border-navy', 'bg-navy/5');
+              b.classList.add('border', 'border-slate-200', 'bg-white');
+            }
+          });
+          archDetailEl.innerHTML = `<span>${archDetails[step]}</span>`;
+        });
+      });
+
+      // Actualizar notas
+      function updateNotes(idx) {
+        const n = slideNotes[idx];
+        document.getElementById('notes-slide-title').textContent = n.title;
+        document.getElementById('notes-speaker').textContent = n.speaker;
+        document.getElementById('notes-duration').textContent = n.duration;
+        document.getElementById('notes-script').textContent = n.script;
+        document.getElementById('notes-qa').innerHTML = n.qa;
+      }
+
+      // Navegación principal
+      function goToSlide(idx) {
+        if (idx < 0 || idx >= totalSlides) return;
+        slides[currentIndex].classList.remove('active');
+        currentIndex = idx;
+        slides[currentIndex].classList.add('active');
+        slides[currentIndex].scrollTop = 0;
+
+        counterEl.textContent = `Diapositiva ${currentIndex + 1} / ${totalSlides}`;
+        if (topIndicatorEl) {
+          topIndicatorEl.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        }
+        progressEl.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === totalSlides - 1;
+        updateNotes(currentIndex);
+
+        if (currentIndex === 5) {
+          setTimeout(renderChart, 60);
+        }
+      }
+
+      prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      // Panel de notas
+      let notesOpen = false;
+      function toggleNotes(force) {
+        notesOpen = typeof force === 'boolean' ? force : !notesOpen;
+        notesPanel.classList.toggle('translate-x-full', !notesOpen);
+      }
+      document.getElementById('btn-notes').addEventListener('click', () => toggleNotes());
+      document.getElementById('btn-close-notes').addEventListener('click', () => toggleNotes(false));
+
+      // Vista general
+      document.getElementById('btn-overview').addEventListener('click', () => {
+        overviewModal.classList.remove('hidden');
+        overviewModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-overview').addEventListener('click', () => {
+        overviewModal.classList.add('hidden');
+        overviewModal.classList.remove('flex');
+      });
+      overviewModal.addEventListener('click', (e) => {
+        if (e.target === overviewModal) {
+          overviewModal.classList.add('hidden');
+          overviewModal.classList.remove('flex');
+        }
+      });
+
+      // Imprimir / PDF
+      document.getElementById('btn-print').addEventListener('click', () => {
+        if (!resultsChart) renderChart();
+        window.print();
+      });
+
+      // Pantalla completa
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (err) {
+          showToast('Pantalla completa no disponible en este contenedor.');
+        }
+      }
+      document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+
+      // Atajos de teclado
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (e.key >= '1' && e.key <= '8') {
+          goToSlide(Number(e.key) - 1);
+        } else if (e.key.toLowerCase() === 'n') {
+          toggleNotes();
+        } else if (e.key.toLowerCase() === 'f') {
+          toggleFullscreen();
+        } else if (e.key.toLowerCase() === 'g') {
+          const isHidden = overviewModal.classList.contains('hidden');
+          overviewModal.classList.toggle('hidden', !isHidden);
+          overviewModal.classList.toggle('flex', isHidden);
+        } else if (e.key === 'Escape') {
+          toggleNotes(false);
+          overviewModal.classList.add('hidden');
+          overviewModal.classList.remove('flex');
+        }
+      });
+
+      // Inicialización
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>
