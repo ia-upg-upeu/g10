@@ -1,12 +1,16 @@
-# gXX – Baches Perú AI
+# g10 – Baches Perú AI
 
 | | |
 |---|---|
 | **Grupo** | g10* |
-| **Integrantes** | Benavidez Yzquierdo Sanchez (`@BenavidezYzquierdoSanchez`), Jeson Daniel Chambi Aguilar (`@<usuario-github>`) |
+| **Integrantes** | Benavidez Yzquierdo Sanchez (`@BenavidezYzquierdoSanchez`), Jeson Daniel Chambi Aguilar (`@jensonchambi>`) |
 | **Cliente** | Subgerencia de Infraestructura Vial y Mantenimiento Urbano de una Municipalidad Provincial peruana (caso aplicado basado en flujos reales de inspección municipal; replicable en Unidades Zonales de Provías) |
 | **Modalidad** | Multimodal (Visión Computacional Edge/Lab + LLM/VLM con RAG Normativo y Agente) |
+<<<<<<< HEAD
 | **Estado** | CP1 ☑ · CP2 ☑ · Artículo ☑ · CP3 ☐ · CP4 ☐ · Final ☐ |
+=======
+| **Estado** | CP1 ☑ · CP2 ☑ · Artículo ☑  · CP3 ☐ · CP4 ☐ · Final ☐ |
+>>>>>>> ccca6df79d64f1e1908d2ec11be91cee6952df35
 
 ---
 
