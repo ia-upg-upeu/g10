@@ -6,7 +6,7 @@
 | **Integrantes** | Benavidez Yzquierdo Sanchez (`@BenavidezYzquierdoSanchez`), Jeson Daniel Chambi Aguilar (`@<usuario-github>`) |
 | **Cliente** | Subgerencia de Infraestructura Vial y Mantenimiento Urbano de una Municipalidad Provincial peruana (caso aplicado basado en flujos reales de inspección municipal; replicable en Unidades Zonales de Provías) |
 | **Modalidad** | Multimodal (Visión Computacional Edge/Lab + LLM/VLM con RAG Normativo y Agente) |
-| **Estado** | CP1 ☑ · CP2 ☐ · Artículo ☐ · CP3 ☐ · CP4 ☐ · Final ☐ |
+| **Estado** | CP1 ☑ · CP2 ☑ · Artículo ☑ · CP3 ☐ · CP4 ☐ · Final ☐ |
 
 ---
 
@@ -29,12 +29,28 @@ Actualmente, el inventario vial se ejecuta mediante recorridos manuales, fotogra
 
 ---
 
-## 2. Artículo científico base (CP1 · validado por el profesor)
+## 2. Artículos científicos base (CP1 · validados por el profesor)
 
-- **Referencia:** A. De la Cruz-Moran et al., *"QHAWAY: An Instance Segmentation and Monocular Distance Estimation ADAS for Vulnerable Road Users in Informal Andean Urban Corridors,"* *Sensors*, vol. 26, no. 8, Art. no. 2569, 2026. https://doi.org/10.3390/s26082569
-  - *Referencias complementarias de arquitectura y despliegue móvil:* G. Jocher et al., *"Ultralytics YOLO26: Unified Real-Time End-to-End Vision Models,"* 2026 (`arXiv:2606.03748`); A. S. Mashrafi et al., *"RoadGuard: A Real-Time Mobile-Based Road-Hazard Detection, Warning, and Hazard-Aware Route Recommendation System,"* *Systems and Soft Computing*, vol. 9, Art. no. 200616, 2026 (`https://doi.org/10.1016/j.ssc.2026.200616`).
-- **Idea central:** Propone un sistema de asistencia visual basado en segmentación de instancias y estimación monocular de distancias diseñado específicamente para corredores urbanos andinos informales, demostrando que las condiciones reales de captura en Latinoamérica requieren evaluación más allá de cajas aisladas y atención explícita a las limitaciones geométricas monoculares.
-- **Qué reproducimos o adaptamos:** Adoptamos el enfoque de segmentación de instancias desde vista vehicular frontal y la estimación monocular referencial, adaptándolo a la detección monoclase de baches en carreteras peruanas con **YOLO26s-seg** (laboratorio) y **YOLO26n-seg INT8** (Android), bajo un protocolo estricto de **partición agrupada por sesión sin fuga temporal**, evaluación multiesemilla (3 seeds), prueba nocturna disjunta y una **capa generativa RAG/Agente** que traduce las máscaras en dictámenes normativos del MTC.
+El proyecto se apoya en dos artículos complementarios que abordan la detección de peligros viales en contextos de países en desarrollo:
+
+### Artículo principal (adaptación directa)
+- **Referencia:** A. De la Cruz-Moran et al., *"QHAWAY: An Instance Segmentation and Monocular Distance Estimation ADAS for Vulnerable Road Users in Informal Andean Urban Corridors,"* *Sensors*, vol. 26, no. 8, Art. no. 2569, 2026.  
+  https://doi.org/10.3390/s26082569
+
+  - **Idea central:** Sistema ADAS basado en segmentación de instancias y estimación monocular de distancia, diseñado específicamente para corredores urbanos andinos informales (Ayacucho, Perú). Demuestra que las condiciones reales de captura en Latinoamérica requieren evaluación más allá de cajas aisladas y atención a las limitaciones geométricas monoculares.
+  - **Qué reproducimos o adaptamos:** Adoptamos el enfoque de segmentación de instancias desde vista vehicular frontal y la estimación monocular referencial, adaptándolo a la detección monoclase de baches en carreteras peruanas con **YOLO26s-seg** (laboratorio) y **YOLO26n-seg INT8** (Android). Incorporamos un protocolo estricto de partición agrupada por sesión sin fuga temporal, evaluación multiesemilla (3 seeds), prueba nocturna disjunta y una capa generativa RAG/Agente que traduce las máscaras en dictámenes normativos del MTC.
+
+### Artículo complementario (arquitectura y despliegue móvil)
+- **Referencia:** A. S. Mashrafi et al., *"RoadGuard: A Real-Time Mobile-Based Road-Hazard Detection, Warning, and Hazard-Aware Route Recommendation System,"* *Systems and Soft Computing*, vol. 9, Art. no. 200616, 2026.  
+  https://doi.org/10.1016/j.ssc.2026.200616
+
+  - **Idea central:** Sistema móvil Android en tiempo real que combina YOLOv8n INT8 TensorFlow Lite con sensores del smartphone (GPS, acelerómetro, giroscopio) para detectar peligros de superficie de carretera, generar advertencias y recomendar rutas de menor densidad de peligros.
+  - **Qué tomamos como referencia:** El enfoque de despliegue edge móvil cuantizado, la fusión ligera de sensores con visión y la idea de persistencia geográfica de peligros. Aunque RoadGuard trabaja con detección por bounding box (5 clases), su arquitectura de sistema completo en smartphone refuerza la viabilidad de nuestro despliegue Android con YOLO26n-seg INT8.
+
+### Referencia de arquitectura de modelo
+- G. Jocher et al., *"Ultralytics YOLO26: Unified Real-Time End-to-End Vision Models,"* 2026 (`arXiv:2606.03748`).
+
+**Síntesis:** QHAWAY aporta el enfoque de segmentación de instancias y estimación monocular en contexto andino informal; RoadGuard aporta la referencia de sistema móvil edge completo. Nuestro trabajo combina ambos al enfocarse en la detección monoclase de baches en carreteras peruanas, con un protocolo de evaluación más estricto (sin fuga temporal + prueba nocturna) y una capa generativa RAG/Agente para dictámenes normativos del MTC.
 
 ---
 
