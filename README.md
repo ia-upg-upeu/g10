@@ -1,7 +1,6 @@
 # g10 – Segmentación de Instancias INT8 en el Borde con Homografía ArUco y Auditoría RAG-VLM para Inventario de Baches
 
 > **Sistema:** *Baches Perú AI* · **Título en inglés:** *Edge INT8 Instance Segmentation with ArUco Homography and Normative RAG-VLM for Automated Pothole Inventory*
-
 | | |
 |---|---|
 | **Grupo** | g10 |
