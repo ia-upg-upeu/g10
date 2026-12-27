@@ -93,6 +93,7 @@ Para establecer una referencia comparable sobre exactamente el mismo hold-out ag
 ## 5. Mejora sobre la línea base — El Ajuste (CP3 ☑)
 
 > **Presentación interactiva CP3 (11 diapositivas):** `CP3_El_Ajuste_Baches_Peru_AI_Completo.html` (incluye protocolo, gráficos multi-semilla, comparativa frente a línea base, brecha nocturna, análisis de errores, optimización Edge INT8, pipeline v5.1 y contribución frente a artículos de referencia). Detalles adicionales en `docs/experiments.md`.
+- **Mejora acordada:** Ajuste fino completo de **YOLO26s-seg** (`Ultralytics 8.4.x`, `960 px`, `batch=27`, `150 épocas`, `mask_ratio=2`, `warmup_bias_lr=0.0`) evaluado en **3 semillas independientes (42, 43 y 44)** para cuantificar estabilidad estocástica, exportación cuantizada **INT8 (YOLO26n-seg, 3.24 MB)** para despliegue móvil Edge, y experimento focalizado de robustez/análisis en el escenario nocturno (120 frames). Detalles en `docs/experiments.md`.
 
 ### 5.1 Estrategia de ajuste: Fine-Tuning en Visión vs. RAG + VLM (sin LoRA)
 - **Ajuste fino supervisado en visión (sí entrenado):** `YOLO26s-seg` (cabeza `Segment26`, 32 prototipos de máscara, monoclase `0: Pothole`, `960 × 960 px`, `batch=27`, `150 épocas`, `mask_ratio=2`, `warmup_bias_lr=0.0`) entrenado en **3 semillas independientes (42, 43 y 44)** bajo partición agrupada por sesión sin fuga temporal, más variante móvil cuantizada **YOLO26n-seg Full INT8 (`512 px`, 3.25 MB)**.
