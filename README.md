@@ -88,7 +88,7 @@ Para establecer una referencia comparable sobre exactamente el mismo hold-out ag
 
 ## 5. Mejora sobre la línea base (CP3)
 
-- **Mejora acordada:** Ajuste fino completo de **YOLO26s-seg** (`Ultralytics 8.4.x`, `960 px`, `batch=27`, `150 épocas`, `mask_ratio=2`, `warmup_bias_lr=0.0`) evaluado en **3 semillas independientes (42, 43 y 44)** para cuantificar estabilidad estocástica, exportación cuantizada **INT8 (YOLO26n-seg, 3.24 MB)** para despliegue móvil Edge, y experimento focalizado de robustez/análisis en el escenario nocturno (120 frames) *(acordado con el profesor en CP1/CP2)*. Detalles en `docs/experiments.md`.
+- **Mejora acordada:** Ajuste fino completo de **YOLO26s-seg** (`Ultralytics 8.4.x`, `960 px`, `batch=27`, `150 épocas`, `mask_ratio=2`, `warmup_bias_lr=0.0`) evaluado en **3 semillas independientes (42, 43 y 44)** para cuantificar estabilidad estocástica, exportación cuantizada **INT8 (YOLO26n-seg, 3.24 MB)** para despliegue móvil Edge, y experimento focalizado de robustez/análisis en el escenario nocturno (120 frames). Detalles en `docs/experiments.md`.
 
 | Modelo / versión | Box mAP@0.5 | Mask mAP@0.5 | Δ vs. línea base (YOLO11s-seg) |
 |---|---|---|---|
